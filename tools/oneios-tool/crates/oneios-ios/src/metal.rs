@@ -102,6 +102,8 @@ pub fn stage_edit(root: &Path, hooks: &Path, jobs: &str, knows: bool, rt: bool) 
                 a.push(Value::String("patches/mesa/turnip-a750-sysmem-clear-coherency.patch".into()));
                 // userland/metal/turnip-a750-sysmem-prim-mode.patch: Adreno 750 dynamic FLUSH_PER_OVERLAP override on dynamic feedback / input-attachment draws.
                 a.push(Value::String("patches/mesa/turnip-a750-sysmem-prim-mode.patch".into()));
+                // userland/metal/turnip-fd720-device.patch: Adreno 720 (0x43020000) device entry, after the a750 patches.
+                a.push(Value::String("patches/mesa/turnip-fd720-device.patch".into()));
             }
             _ => bail!("{}: no list \"patches\"", pins.display()),
         },

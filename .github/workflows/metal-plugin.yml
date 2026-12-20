@@ -75,7 +75,9 @@ jobs:
           echo "IOS_TARGET=arm64e-apple-ios$min" >> "$GITHUB_ENV"
       - name: Homebrew's build tools
         timeout-minutes: 20
-        run: brew install ninja glslang shaderc spirv-tools bison llvm uv
+        run: |
+          brew install ninja glslang shaderc spirv-tools bison llvm uv
+          echo "/bin" >> ""
       - name: Build dependencies for the pinned sources
         timeout-minutes: 15
         run: |

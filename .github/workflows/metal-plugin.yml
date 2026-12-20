@@ -77,7 +77,7 @@ jobs:
         timeout-minutes: 20
         run: |
           brew install ninja glslang shaderc spirv-tools bison llvm uv
-          echo "/bin" >> ""
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
       - name: Build dependencies for the pinned sources
         timeout-minutes: 15
         run: |

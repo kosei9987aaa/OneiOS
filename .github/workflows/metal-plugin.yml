@@ -10,6 +10,8 @@
 # place it; the GPU addon is the same bundle as a kernelkc.gpuaddon sidecar (oneios-tool phone addon).
 name: metal-plugin
 on:
+  push:
+    branches: [fd720-metal-plugin]
   workflow_dispatch:
     inputs:
       target:
@@ -17,7 +19,7 @@ on:
         required: true
         default: 'iPhone18,2 24A446'
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     # xcode-27 is the image that carries the toolchain and SDK this plug-in is built for (iOS 27, arm64e); the
@@ -33,7 +35,7 @@ jobs:
         run: git grep -zIl -e '^#!' | xargs -0 -r chmod +x
       - name: Validate the requested guest target before fetching toolchains
         env:
-          ONEIOS_METAL_TARGET: ${{ inputs.target }}
+          ONEIOS_METAL_TARGET: ${{ inputs.target || 'iPhone18,2 24A446' }}
         run: |
           set -euo pipefail
           target_slug=${ONEIOS_METAL_TARGET/ /-}
@@ -120,7 +122,7 @@ jobs:
       - name: Build the bundle and the GPU addon
         timeout-minutes: 120
         env:
-          ONEIOS_METAL_TARGET: ${{ inputs.target }}
+          ONEIOS_METAL_TARGET: ${{ inputs.target || 'iPhone18,2 24A446' }}
           JOBS: '6'
         run: |
           set -euo pipefail
@@ -128,7 +130,7 @@ jobs:
           tools/oneios-tool/target/release/oneios-tool build guest metal --build "${ONEIOS_METAL_TARGET##* }" --out out/userland 2>&1 | tee metal-build.log
       - name: Verify the target-tagged bundle and GPU addon
         env:
-          ONEIOS_METAL_TARGET: ${{ inputs.target }}
+          ONEIOS_METAL_TARGET: ${{ inputs.target || 'iPhone18,2 24A446' }}
         run: |
           set -euo pipefail
           bundle=out/userland/NativeAdrenoMetal.bundle
@@ -177,3 +179,13 @@ jobs:
             out/userland/NativeAdrenoMetal.runtime
             out/userland/NativeAdrenoMetal.sha256
             metal-build.log
+
+      - name: Publish artifact zip as prerelease asset (fork test builds)
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          zip -r NativeAdrenoMetal-sysmem.zip out/userland/NativeAdrenoMetal.bundle out/userland/NativeAdrenoMetal.gpuaddon out/userland/NativeAdrenoMetal.gpuaddon.cdhashes out/userland/NativeAdrenoMetal.build.json out/userland/NativeAdrenoMetal.check.txt out/userland/NativeAdrenoMetal.runtime out/userland/NativeAdrenoMetal.sha256 metal-build.log
+          tag="fd720-sysmem-${GITHUB_SHA::7}"
+          gh release create "$tag" NativeAdrenoMetal-sysmem.zip --repo "$GITHUB_REPOSITORY" --prerelease --title "$tag" --notes "FD720 sysmem-default test build $GITHUB_SHA" || gh release upload "$tag" NativeAdrenoMetal-sysmem.zip --repo "$GITHUB_REPOSITORY" --clobber

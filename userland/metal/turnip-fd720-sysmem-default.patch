@@ -1,0 +1,20 @@
+# OneiOS eqe test: force Turnip system-memory rendering by default.
+# Equivalent to TU_DEBUG=sysmem,nocb, compiled in because the guest
+# environment does not reliably carry TU_DEBUG to every client.
+# Adreno 720 has 1 MiB GMEM; this isolates GMEM/CCU tile-resolve
+# color-plane flashes from the host present path.
+diff --git a/src/freedreno/vulkan/tu_util.cc b/src/freedreno/vulkan/tu_util.cc
+--- a/src/freedreno/vulkan/tu_util.cc
++++ b/src/freedreno/vulkan/tu_util.cc
+@@ -129,7 +129,10 @@ tu_env_deinit(void)
+ static void
+ tu_env_init_once(void)
+ {
+-   tu_env.start_debug = tu_env.debug = parse_debug_string(os_get_option("TU_DEBUG"), tu_debug_options);
++   /* FD720-SYSMEM-DEFAULT: compiled-in TU_DEBUG=sysmem,nocb. */
++   tu_env.start_debug = tu_env.debug =
++      parse_debug_string(os_get_option("TU_DEBUG"), tu_debug_options) |
++      TU_DEBUG_SYSMEM | TU_DEBUG_NO_CONCURRENT_BINNING;
+ 
+    if (TU_DEBUG(STARTUP))
+       mesa_logi("TU_DEBUG=0x%" PRIx64, tu_env.debug.load());

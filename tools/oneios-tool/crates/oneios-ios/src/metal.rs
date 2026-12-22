@@ -104,6 +104,8 @@ pub fn stage_edit(root: &Path, hooks: &Path, jobs: &str, knows: bool, rt: bool) 
                 a.push(Value::String("patches/mesa/turnip-a750-sysmem-prim-mode.patch".into()));
                 // userland/metal/turnip-fd720-device.patch: Adreno 720 (0x43020000) device entry, after the a750 patches.
                 a.push(Value::String("patches/mesa/turnip-fd720-device.patch".into()));
+                // userland/metal/turnip-fd720-sysmem-default.patch: compiled-in TU_DEBUG=sysmem,nocb for FD720 GMEM isolation.
+                a.push(Value::String("patches/mesa/turnip-fd720-sysmem-default.patch".into()));
             }
             _ => bail!("{}: no list \"patches\"", pins.display()),
         },

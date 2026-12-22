@@ -32,6 +32,7 @@ const MESA_PATCHES: &[&str] = &[
     "turnip-a750-sysmem-clear-coherency",
     "turnip-a750-sysmem-prim-mode",
     "turnip-fd720-device",
+    "turnip-fd720-sysmem-default",
 ];
 const EXTRA_MESA_PATCHES: &[&str] = &[
     "trace-turnip-init.patch",
@@ -48,6 +49,7 @@ const EXTRA_MESA_PATCHES: &[&str] = &[
     "turnip-a750-sysmem-clear-coherency.patch",
     "turnip-a750-sysmem-prim-mode.patch",
     "turnip-fd720-device.patch",
+    "turnip-fd720-sysmem-default.patch",
 ];
 const PLUGIN_INCLUDES: &[(&str, &str)] = &[
     (
